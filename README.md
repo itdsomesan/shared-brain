@@ -103,6 +103,8 @@ It's as private as the place you keep it, and it's only text files. Nothing in i
 
 Mine stays private, because it has my real notes in it.
 
+**[See how my full version works](FULL-VERSION.md)**
+
 ## What your plan lets you do
 
 Checked on 28 December 2026 on each company's own pages. Plans change often, so follow the links.
