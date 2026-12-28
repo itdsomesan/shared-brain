@@ -1,0 +1,8 @@
+#!/bin/sh
+# Safety check before every save: no passwords, and tasks go to a real tool.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for py in python3 python py; do
+  if "$py" -c "import sys; sys.exit(sys.version_info < (3, 8))" >/dev/null 2>&1; then exec "$py" brain.py check; fi
+done
+echo "The safety check needs Python 3.8 or newer. Nothing was saved."
+exit 1

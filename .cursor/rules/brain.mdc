@@ -1,0 +1,5 @@
+---
+description: Shared memory for all AI tools
+alwaysApply: true
+---
+Follow `AGENTS.md` in the main folder every time: read before you work, write before you stop. Your name in this brain is `cursor`.
