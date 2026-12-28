@@ -70,7 +70,7 @@ Some jobs need more than a folder, such as looking something up in a database. I
 
 ## What went wrong
 
-- **A tool ran out of usage while it was saving,** and its notes were lost. Now every tool saves after each step, not at the end.
+- **A tool ran out of usage while it was saving,** and I nearly lost its notes. Now every tool saves after each step, not at the end.
 - **Old notes sent tools the wrong way.** A page that was true last week can be wrong today, so there's a weekly tidy up.
 - **I got too many questions.** I had to write down which decisions are mine and which aren't.
 - **The timer opened a new chat every time it ran.** Now it works quietly in the background.
