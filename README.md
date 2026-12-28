@@ -2,6 +2,8 @@
 
 You pay for a few AI tools, and none of them knows what the others did. So you copy and paste between them. This is a shared folder they all read and write, so one tool can carry on where another stopped.
 
+> **This is a clean version you can use as it is.** My own one has the same rules and folders, plus more tools and a small server. [See my full version](#my-full-version).
+
 ### [▶ See how it works](https://itdsomesan.github.io/shared-brain/)
 
 Nothing to install to look at it. It works on a phone too.
@@ -78,6 +80,28 @@ Pick one way for each tool. Every way skips tasks that need your yes.
 
 - **With a copy on GitHub:** in the Claude app, open the Code tab and pick your brain. In the ChatGPT app, open Codex. Both can read it and save to it.
 - **With any normal chat:** ask a tool on your computer to **make a copy for a chat** and paste that into the chat. When you finish, tell the chat **note for my brain**, and paste its answer into your tool. It files it for you.
+
+## Is it safe?
+
+It's as private as the place you keep it, and it's only text files. Nothing in it runs by itself unless you switch on a timer.
+
+- **Keep your copy private.** Your notes are in it. On GitHub, choose **Private**, and don't fork this one, because a fork of a public project is public too.
+- **The AI companies see what the tools read.** Each tool sends the notes it opens to its own company, as with any chat. Don't write down anything you wouldn't put in a chat.
+- **Never write passwords in it.** Write where the password is kept. If your copy is on GitHub, a check looks for passwords before every save, but it doesn't know every kind.
+- **The tools ask before big steps,** such as money, deleting or going live. That is a rule they follow, not a lock.
+- **A website can try to trick a tool.** That's why the brain's own timer has no internet unless you turn it on.
+
+## My full version
+
+| Part | What it does | This version | Mine |
+|---|---|---|---|
+| Rules, projects, tasks and logs | One memory for every tool | Yes | Yes |
+| Password check before saving | Stops a password getting in | Common kinds, if it's on GitHub | A stronger one, gitleaks |
+| Claude Code, Codex and Cursor | Do the work and leave tasks for each other | Yes | Yes |
+| An assistant on my home server | Watches for new tasks and tells me on Telegram | No | Yes, with Hermes |
+| Shared tools in n8n | One set of tools for several AI tools, each with its own key | No | Yes, still being built |
+
+Mine stays private, because it has my real notes in it.
 
 ## What your plan lets you do
 
