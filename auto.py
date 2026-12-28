@@ -114,7 +114,11 @@ def result(text):
 
 def program(tool):
     found = shutil.which(PROGRAMS[tool])
-    return found or (str(CODEX_APP) if tool == "codex" and CODEX_APP.exists() else None)
+    if not found:     # a background task can have a shorter PATH, so 'on' wrote down where it was
+        for place in (load().get("programs", {}).get(tool), str(CODEX_APP) if tool == "codex" else None):
+            if place and Path(place).exists():
+                return place
+    return found
 
 
 def command(tool, web):
@@ -304,7 +308,10 @@ def on_windows(command, path):
 </Task>"""
     file = HOME / "task.xml"
     file.write_text(xml, encoding="utf-16")
-    return subprocess.run(["schtasks", "/Create", "/F", "/TN", LABEL, "/XML", str(file)], capture_output=True, text=True, errors="replace", **HIDDEN)
+    r = subprocess.run(["schtasks", "/Create", "/F", "/TN", LABEL, "/XML", str(file)], capture_output=True, text=True, errors="replace", **HIDDEN)
+    if not r.returncode:
+        subprocess.run(["schtasks", "/Run", "/TN", LABEL], capture_output=True, **HIDDEN)     # first look straight away
+    return r
 
 
 def on_linux(command, path):
@@ -331,6 +338,7 @@ def on(chosen, web=False):
     HOME.mkdir(parents=True, exist_ok=True)
     state = load()
     state.pop("stopped", None)
+    state["programs"] = {t: program(t) for t in chosen}
     save(state)
     command = [str(ROOT / "auto.py"), "run", *chosen] + (["--web"] if web else [])
     path = os.pathsep.join(dict.fromkeys([str(Path(program(t)).parent) for t in chosen] + ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]))

@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import date
 from pathlib import Path
@@ -12,8 +13,8 @@ SOURCE = Path(__file__).resolve().parent.parent
 FAKE = "pass" + "word: hunter22x9"     # made up, and split so the check lets this file through
 STAND_IN = """import os, pathlib, re, sys
 prompt = sys.stdin.read()
-with open(os.environ["CALLS"], "a") as f: f.write(" ".join(sys.argv[1:]) + "\\n")
-mode = os.environ["MODE"]
+with open(os.environ.get("CALLS", os.devnull), "a") as f: f.write(" ".join(sys.argv[1:]) + "\\n")
+mode = os.environ.get("MODE", "ok")
 if mode == "limit": sys.exit("ERROR: You've hit your usage limit. Try again at 2:20 PM.")
 if mode == "rules": open("AGENTS.md", "a").write("x")
 p = pathlib.Path(re.search(r"inbox/\\S+\\.md", prompt)[0])
@@ -39,6 +40,8 @@ class Brain(unittest.TestCase):
         self.env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"], CALLS=str(self.calls), MODE="ok",
                         GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.com")
         self.git("init", "-q")
+        self.git("config", "user.name", "T")
+        self.git("config", "user.email", "t@example.com")
         self.git("add", "-A")
         self.git("commit", "-qm", "start")
         self.py("brain.py", "setup", text="yes\nRosie\nBakes\nyes\n\nyes\n\nyes\n\n\nshop\n")
@@ -93,11 +96,18 @@ class Brain(unittest.TestCase):
         self.assertEqual((self.b / "AGENTS.md").read_bytes(), before)
         self.assertIn("Stopped", self.py("auto.py", "run", "codex"))
 
-    def test_the_timer_goes_on_and_off(self):
+    def test_the_timer_does_a_task_by_itself(self):
         if not (os.environ.get("CI") or os.environ.get("TEST_TIMER")):
             self.skipTest("adds a real timer to this computer, so it only runs in CI")
+        self.task("claude-code", "menu")
         self.assertIn("On for", self.py("auto.py", "on", "claude-code", "codex"))
         self.assertTrue(self.py("auto.py", "status").startswith("On"))
+        for _ in range(60):
+            if "[claude-code] cursor-to-claude-code-menu" in self.git("log", "--format=%s").stdout:
+                break
+            time.sleep(1)
+        else:
+            self.fail("The timer didn't do the task: " + self.py("auto.py", "status"))
         self.assertIn("Off.", self.py("auto.py", "off"))
         self.assertTrue(self.py("auto.py", "status").startswith("Off"))
 
