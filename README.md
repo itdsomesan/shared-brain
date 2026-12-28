@@ -176,6 +176,7 @@ Add a line to `context/team.md`. If the tool doesn't read `AGENTS.md` by itself,
 
 ### Known limits
 
+- The timer is tested on Mac, Windows and Linux with a stand-in for the AI tool. With the real tools, only Claude Code on a Mac has done a full task so far.
 - The weekly tidy only spots old dates, long pages and waiting tasks. It can't tell if a sentence is true, so the tool checks before it changes anything.
 - The password check knows common kinds of keys, not all of them. For a stronger one, add [gitleaks](https://github.com/gitleaks/gitleaks).
 - Two tools changing the same file at the same time can clash. Git will say so.
