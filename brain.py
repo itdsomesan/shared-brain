@@ -5,13 +5,15 @@
   python3 brain.py project <name>                 add a project
   python3 brain.py task <from> <to> <topic>       leave a task for another tool
   python3 brain.py inbox [name]                   show open tasks
-  python3 brain.py check                          safety check, runs before every commit
+  python3 brain.py note <project> <tool> <topic> "text"   save one line to today's log straight away
+  python3 brain.py chat <project>                 print everything a normal chat needs, to paste into it
+  python3 brain.py check [--all]                  safety check, runs before every commit
 """
 import re
 import shutil
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -29,6 +31,27 @@ SECRETS = {
     "a Telegram bot token": r"\b\d{8,10}:[\w-]{35}\b",
     "a password": r"(?i)\b(?:password|passwd|api[_ -]?key|secret|token)\b\**\s*[:=]\s*[\"']?(?=\S*\d)[^\s\"'<>|]{8,}",
 }
+
+
+RULES = r"(AGENTS|CLAUDE)\.md|(brain|auto|upkeep)\.py|\.(githooks|cursor|claude|github)/.*"
+KEEP = r"context/.*|projects/[^/]+/(status\.md|log/.*)"
+
+CHAT = """You are helping me with the project below. These are my notes. Use them, and ask me if something is missing.
+Never ask me for passwords, and don't write any in your answers.
+
+When I say "note for my brain", answer with only this, in a box I can copy:
+
+NOTE FOR MY BRAIN
+project: {name}
+date: {today}
+## What was done
+## Decided by me
+## Still to do
+"""
+
+
+def secrets_in(text):
+    return [what for what, pattern in SECRETS.items() if re.search(pattern, text)]
 
 
 def slug(text):
@@ -80,6 +103,52 @@ def show_inbox(name=None):
     print("\n".join(p.name for p in tasks) or "Nothing waiting.")
 
 
+def project_folder(name):
+    folder = ROOT / "projects" / slug(name)
+    if not (folder / "status.md").exists():
+        there = ", ".join(sorted(p.name for p in (ROOT / "projects").iterdir() if p.is_dir() and p.name != "_template"))
+        sys.exit(f"There is no project called {name}. Projects: {there or 'none yet'}")
+    return folder
+
+
+def save_note(project, tool, topic, text):
+    folder = project_folder(project)
+    if tool not in team():
+        sys.exit(f"'{tool}' is not in context/team.md. Names there: {', '.join(team())}")
+    if secrets_in(text):
+        sys.exit(f"Not saved: it looks like {secrets_in(text)[0]} is in there. Write where it is kept instead.")
+    path = folder / "log" / f"{date.today()}-{tool}-{slug(topic)}.md"
+    path.parent.mkdir(exist_ok=True)
+    old = path.read_text(encoding="utf-8") if path.exists() else (ROOT / "templates/log.md").read_text(encoding="utf-8")
+    if "## Progress" not in old:
+        old = old.rstrip() + "\n\n## Progress\n"
+    path.write_text(f"{old.rstrip()}\n- {datetime.now():%H:%M} {' '.join(text.split())}\n", encoding="utf-8")
+    where = path.relative_to(ROOT).as_posix()
+    if not (ROOT / ".git").exists():
+        return print(f"Saved: {where}")
+    git("add", "--", where)
+    r = git("commit", "-m", f"[{tool}] {folder.name}: progress, {topic}", "--", where)
+    if r.returncode:
+        git("reset", "-q", "--", where)
+        sys.exit(f"The line is in {where}, but Git didn't save it: {(r.stdout + r.stderr).strip()[-300:]}")
+    if git("remote").stdout.strip() and git("push").returncode:
+        git("pull", "--rebase", "--no-autostash")
+        if git("push").returncode:
+            return print(f"Saved on this computer, not on GitHub yet: {where}")
+    print(f"Saved: {where}")
+
+
+def for_chat(name):
+    folder = project_folder(name)
+    logs = sorted((folder / "log").glob("*.md"))[-1:]
+    files = [ABOUT, folder / "status.md", *logs, ROOT / "context/decisions.md"]
+    parts = [f"--- {p.relative_to(ROOT).as_posix()} ---\n{p.read_text(encoding='utf-8').strip()}" for p in files if p.exists()]
+    text = CHAT.format(name=folder.name, today=date.today()) + "\n" + "\n\n".join(parts)
+    if secrets_in(text):
+        sys.exit(f"Stopped: it looks like {secrets_in(text)[0]} is in these notes. Take it out first.")
+    print(text)
+
+
 def ask(question, default=""):
     return input(f"{question}{f' [{default}]' if default else ''}: ").strip() or default
 
@@ -114,14 +183,31 @@ def setup():
     print("\nDone. Open this folder in one of your tools and say: read the brain and tell me where we are.")
 
 
-def check():
+def staged(kinds):
+    return [n for n in git("diff", "--cached", "--name-only", "--no-renames", f"--diff-filter={kinds}", "-z").stdout.split("\0") if n]
+
+
+def check(everything=""):
+    if everything not in ("", "--all"):
+        sys.exit(__doc__)
     problems, names = [], team()
-    changed = git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AM", "-z").stdout.split("\0")
+    changed = git("ls-files", "-z").stdout.split("\0") if everything else staged("AM")
+    if not everything and git("config", "brain.owner").stdout.strip() != "yes":
+        for name in staged("MD"):
+            if re.fullmatch(RULES, name):
+                problems.append(f"{name}: this is one of the rule files. Only the owner changes them.")
+        for name in staged("D"):
+            if re.fullmatch(KEEP, name):
+                problems.append(f"{name}: this would delete notes. Only the owner decides that.")
+        if problems:
+            problems.append("Did the owner say yes to exactly this, in the chat? Then save with: git -c brain.owner=yes commit")
     for name in filter(None, changed):
         text = git("show", f":{name}").stdout
-        for what, pattern in SECRETS.items():
-            if re.search(pattern, text):
-                problems.append(f"{name}: looks like {what} is in here. Take it out and write where it is kept.")
+        for what in secrets_in(text):
+            problems.append(f"{name}: looks like {what} is in here. Take it out and write where it is kept.")
+        if re.fullmatch(r"inbox/done/[^/]+\.md", name) and re.search(r"^needs owner's yes: yes\b", text, re.M):
+            if not re.search(r"^owner said yes: \S", text, re.M):
+                problems.append(f"{name}: this needed the owner's yes. Add 'owner said yes: <date, and their words>', or move it back to inbox/.")
         if not re.fullmatch(r"inbox/[^/]+\.md", name) or name == "inbox/README.md":
             continue
         who = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
@@ -140,7 +226,8 @@ def check():
 
 
 def main():
-    commands = {"setup": (setup, 0, 0), "project": (new_project, 1, 1), "task": (new_task, 3, 3), "inbox": (show_inbox, 0, 1), "check": (check, 0, 0)}
+    commands = {"setup": (setup, 0, 0), "project": (new_project, 1, 1), "task": (new_task, 3, 3), "inbox": (show_inbox, 0, 1),
+                "note": (save_note, 4, 4), "chat": (for_chat, 1, 1), "check": (check, 0, 1)}
     name, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if name not in commands or not commands[name][1] <= len(args) <= commands[name][2]:
         sys.exit(__doc__)
@@ -148,6 +235,8 @@ def main():
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")     # Windows would stop at some letters
     try:
         main()
     except (KeyboardInterrupt, EOFError):

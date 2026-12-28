@@ -1,0 +1,15 @@
+# Looks for passwords and broken tasks once a day, and in changes sent from a phone or the cloud.
+name: Safety check
+on:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 brain.py check --all

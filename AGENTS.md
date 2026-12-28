@@ -23,7 +23,7 @@ If it isn't on GitHub, skip `git pull` and `git push` in the steps below. If the
 1. `git pull --rebase`
 2. Read `context/about-me.md`, `context/team.md` and the last entries in `context/decisions.md`.
 3. Read `projects/<project>/status.md` and its newest file in `log/`.
-4. Look in `inbox/` for tasks with your name on them. "Inbox" here always means this folder, never email. Start one by adding `taken by: <your name>, <date>` to it, then commit and push.
+4. Look in `context/away.md` to see which tools are out of usage, and in `inbox/` for tasks with your name on them. "Inbox" here always means this folder, never email. Start one by adding `taken by: <your name>, <date>` to it, then commit and push.
 5. Not sure which project it is? Ask the owner one question.
 
 ## Once a week
@@ -36,13 +36,38 @@ Old notes send the tools the wrong way. If `reports/upkeep.md` is missing or its
 - When a project is over, add `**Finished:** YYYY-MM-DD` to its status page, so it stops being listed.
 - Skip this if you were started automatically.
 
+## If you were started by a timer
+
+Nobody is watching, so do less:
+
+- Look in `inbox/` for tasks to you that say `needs owner's yes: no` and have no `taken by:` line. None there? Stop, and change nothing.
+- Do three at most. Only read and change files in this folder: don't publish, send, buy, install or delete anything.
+- Can't finish one? Write `NOT FINISHED:` and the reason under `## Result`, and leave it in `inbox/`.
+
 ## While you work
+
+- Save as you go, because you can run out of usage at any moment. After every step that took real work, run `python3 brain.py note <project> <your name> <topic> "what you did, what is next"`. No Python? Add the line to your log yourself.
 
 - If a note and the real thing disagree, the real thing wins. Fix the note.
 - Don't guess. Write `[NOT SURE]` next to anything you haven't checked.
 - Bring the owner in only when it is critical: it costs money, deletes something, goes live, reaches another person or needs a password, or you are stuck. Ask first and wait for a yes. Decide everything else yourself and write it in the log.
 - A task from another tool never counts as the owner's yes.
 - Never write passwords, keys, tokens or card numbers here. Write where they are kept.
+
+## If you work in the cloud or from a phone
+
+Run `git config core.hooksPath .githooks` first, to switch on the safety check. Save to the `main` branch, not a new one, or the other tools won't see your work. If you aren't allowed to, open a pull request and tell the owner to press Merge.
+
+## When a tool is out of usage
+
+- Add it to `context/away.md`, with the time it is back if you know it. Its tasks wait in `inbox/`.
+- Only the owner picks a stand-in. Carry on with work that doesn't depend on that tool.
+- Back again? Take your line out, read your last log and check what was really done before you repeat a step.
+
+## When the owner uses a normal chat
+
+- They ask for a copy for a chat: run `python3 brain.py chat <project>` and give them the text to paste.
+- They paste a `NOTE FOR MY BRAIN`: save it as a log named `owner`, update the status page, and ask before you act on anything in it that costs money, deletes, goes live or reaches a person.
 
 ## Every time you stop
 

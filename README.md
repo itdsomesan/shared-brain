@@ -12,7 +12,7 @@ Nothing to install to look at it. It works on a phone too.
 
 ## The problem
 
-I use Claude, ChatGPT and Cursor. Each one forgets, and none of them sees the others' work. Tools that connect them often want another subscription. This is a free folder that works with the tools you already have.
+I use Claude, ChatGPT and Cursor (now called Grok Build). Each one forgets, and none of them sees the others' work. Tools that connect them often want another subscription. This is a free folder that works with the tools you already have.
 
 ## How it works
 
@@ -38,7 +38,7 @@ The tools only bring you in when it matters: money, deleting something, going li
 
 ## Get your own
 
-You need at least one AI tool that can open a folder on your computer: the Claude desktop app (its Code tab), Cursor or Codex. You don't need to know how to code.
+You need at least one AI tool that can open a folder on your computer: the Claude desktop app (its Code tab), Codex in the ChatGPT app, or Cursor, now called Grok Build. Mac, Windows and Linux all work. You don't need to know how to code.
 
 1. **[Download it](https://github.com/itdsomesan/shared-brain/archive/refs/heads/main.zip)** and open the ZIP file. You get a folder called `shared-brain-main`. Move it somewhere you'll find it.
 2. **Open that folder** in your AI tool.
@@ -62,12 +62,37 @@ This way needs a free GitHub account. It keeps a copy online, keeps every old ve
 
 ## Let it work without you (optional)
 
-Claude Code can pick up its tasks by itself on a Mac, if your copy came from GitHub as described above. It's off until you switch it on. Ask your tool to run `python3 auto.py on`, or `python3 auto.py off` to stop.
+Pick one way for each tool. Every way skips tasks that need your yes.
 
-- **It looks every 30 minutes.** No AI runs unless a task is waiting, so looking doesn't use your allowance.
-- **It can only read and write files in the brain folder.** It can't spend money, publish or contact anyone.
-- **It skips tasks that need your yes,** and shows a message on your Mac if something needs you.
-- **It does 6 tasks a day at most,** so two tools can't keep each other busy all night.
+| | Good for | How |
+|---|---|---|
+| **1. The app's own timer** | The easiest. Claude or ChatGPT app on your computer | Open the brain folder in the app and say: **Every hour, check this brain's inbox. Follow "If you were started by a timer" in AGENTS.md.** |
+| **2. The brain's own timer** | Saving your allowance: no AI runs unless a task is waiting | Ask your tool to run `python3 auto.py on claude-code`, or `codex`, or both. Your copy has to come from GitHub |
+| **3. The cloud** | Working while your computer is off | Put your private copy on GitHub, then set up a schedule in [Claude](https://claude.ai/code/routines) or [Grok Build](https://cursor.com/automations). Use the sentence from way 1 and add: **Save to the main branch.** |
+
+- Ways 1 and 2 need your computer on. Way 1 needs the app open too.
+- Ways 1 and 3 use a bit of your allowance every time they look, even when nothing is waiting.
+- Way 2 does 6 tasks a day at most, can only change files in the brain folder, and shows a message if something needs you. Stop it with `python3 auto.py off`.
+
+## From your phone
+
+- **With a copy on GitHub:** in the Claude app, open the Code tab and pick your brain. In the ChatGPT app, open Codex. Both can read it and save to it.
+- **With any normal chat:** ask a tool on your computer to **make a copy for a chat** and paste that into the chat. When you finish, tell the chat **note for my brain**, and paste its answer into your tool. It files it for you.
+
+## What your plan lets you do
+
+Checked on 28 December 2026 on each company's own pages. Plans change often, so follow the links.
+
+| Tool | Works in the folder | Works in the cloud | On a timer in the cloud |
+|---|---|---|---|
+| Claude Code ([plans](https://claude.com/pricing)) | Pro and up | Pro and up | Yes, once an hour at most |
+| Codex ([plans](https://developers.openai.com/codex/pricing)) | All plans, also Free | Plus and up | Not confirmed for saving to a repository |
+| Grok Build, was Cursor ([plans](https://cursor.com/pricing)) | All plans, limited on Free | Premium and up | Premium and up |
+| Dot in ChatGPT ([news](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)) | No | Plus and up, not in every country | Not tested with the brain |
+
+**When a tool runs out of usage,** nothing gets lost: the tools save a line after every step, so another one can see where it stopped. Its tasks wait until it's back, or you can give them to another tool.
+
+**To make your usage last,** check which model is picked before you start. The newest, biggest model usually uses it up fastest. Keep it for hard work, and pick a lighter one for routine tasks.
 
 ## Check it yourself
 
@@ -95,17 +120,16 @@ Open the [bakery example](example/README.md) and find these three answers:
 
 ## What it can't do
 
-- A normal chat window, like ChatGPT on your phone, can't save to the folder by itself. You paste its note in.
-- Only Claude Code on a Mac can start by itself. For the others, open the tool and tell it to check the brain's inbox.
-- Your tools' own usage limits still apply.
-- The rules are instructions. The tools usually follow them, but only the password and task checks can stop a save.
+- A normal chat can't save to the folder by itself. You paste its note in, or use the phone apps above.
+- It can't give you more usage. It only makes sure that running out doesn't lose your work.
+- Most rules are instructions, and a tool can still get one wrong. These are checked before every save if your copy is on GitHub: passwords, tasks sent to nobody, changed rules, deleted notes, and finished tasks that needed your yes. A tool could get round a check on purpose, so read what it did when it matters.
 
 <details>
 <summary><b>For developers</b></summary>
 
 ### Built with
 
-Markdown, Git and three small Python files with no packages.
+Markdown, Git and three small Python files with no packages. The tests run on Mac, Windows and Linux.
 
 ### Run it
 
@@ -114,16 +138,27 @@ python3 brain.py setup
 python3 brain.py project my-website
 python3 brain.py task claude-code cursor "opening hours"
 python3 brain.py inbox cursor
+python3 brain.py note my-website codex menu "Prices typed in, photos next"
+python3 brain.py chat my-website
 python3 upkeep.py --now
+python3 -m unittest discover tests
 ```
 
 The setup switches on the check. If a tool did the setup, make sure `git config core.hooksPath` says `.githooks`. Run it once on every computer, because Git doesn't copy that setting.
 
 ### Automatic start
 
-`auto.py on` adds a Mac LaunchAgent that runs `auto.py run` every 30 minutes. Keep the brain out of Desktop, Documents and Downloads, because macOS blocks background checks there.
+`auto.py on` adds a LaunchAgent on a Mac, a scheduled task on Windows or a systemd timer on Linux. It runs `auto.py run` every 30 minutes. On a Mac, keep the brain out of Desktop, Documents and Downloads, because macOS blocks background checks there.
 
-It starts `claude -p` with file tools only: no terminal, no connected apps. Add `--web` to let it read websites. Be careful with that, because a website it reads could try to trick it into sending your notes somewhere. The script does the Git part, puts the rule files back if a run changes them, and then stops. Its log is in `~/.shared-brain`.
+- **Claude Code** gets file tools only: no terminal, no connected apps. Add `--web` to let it read websites. Be careful with that, because a website it reads could try to trick it into sending your notes somewhere.
+- **Codex** runs in its own sandbox: it can only write in the brain folder and has no internet. It can still read other files on your computer.
+- **Grok Build** isn't in `auto.py`. Use its own automations.
+
+The script does the Git part, puts the rule files back if a run changes them, and then stops. If a tool is out of usage, the task waits and the script looks again an hour later. Its log is in `~/.shared-brain`.
+
+### The checks
+
+`.githooks/pre-commit` runs `brain.py check` before every save. `.github/workflows/check.yml` looks at everything once a day and at every pull request, because a phone or the cloud may skip the first one. To change a rule file yourself: `git -c brain.owner=yes commit`.
 
 ### Folders
 
