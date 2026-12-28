@@ -28,7 +28,11 @@ It's a short note in the `inbox` folder: what is needed, and how to know it's do
 
 So the next tool, or you next week, can carry on without asking again.
 
-### 4. You stay in charge
+### 4. It keeps itself tidy
+
+Old notes send the tools the wrong way. Once a week, the first tool you open lists the pages, dates and tasks that look out of date, checks them and tidies up. Nothing gets thrown away: old lines move to an "Old" section.
+
+### 5. You stay in charge
 
 The tools only bring you in when it matters: money, deleting something, going live, contacting someone or passwords. They decide the rest and write it down. If your copy is on GitHub, a check also looks for passwords before every save.
 
@@ -76,6 +80,7 @@ Open the [bakery example](example/README.md) and find these three answers:
 ## What I learned
 
 - **One page that says "now".** Long histories confuse the tools. One short status page for each project works better.
+- **Notes go off.** After a week, mine still said one tool was covering for another that was already back. That's why there is a weekly tidy.
 - **A tool's word isn't a yes.** Notes between tools can sound like permission, so only the owner can say yes.
 - **The builder shouldn't check its own work.** A second tool finds things the first one missed.
 
@@ -100,7 +105,7 @@ Open the [bakery example](example/README.md) and find these three answers:
 
 ### Built with
 
-Markdown, Git and two small Python files with no packages.
+Markdown, Git and three small Python files with no packages.
 
 ### Run it
 
@@ -109,6 +114,7 @@ python3 brain.py setup
 python3 brain.py project my-website
 python3 brain.py task claude-code cursor "opening hours"
 python3 brain.py inbox cursor
+python3 upkeep.py --now
 ```
 
 The setup switches on the check. If a tool did the setup, make sure `git config core.hooksPath` says `.githooks`. Run it once on every computer, because Git doesn't copy that setting.
@@ -125,6 +131,7 @@ It starts `claude -p` with file tools only: no terminal, no connected apps. Add 
 - `context/` about you, your tools and your decisions
 - `projects/` one folder for each project: status and logs
 - `inbox/` tasks from one tool to another
+- `reports/` the weekly tidy list, made by `upkeep.py`
 - `templates/` a blank task and a blank log
 - `example/` the bakery. Delete it when you don't need it
 
@@ -134,6 +141,7 @@ Add a line to `context/team.md`. If the tool doesn't read `AGENTS.md` by itself,
 
 ### Known limits
 
+- The weekly tidy only spots old dates, long pages and waiting tasks. It can't tell if a sentence is true, so the tool checks before it changes anything.
 - The password check knows common kinds of keys, not all of them. For a stronger one, add [gitleaks](https://github.com/gitleaks/gitleaks).
 - Two tools changing the same file at the same time can clash. Git will say so.
 

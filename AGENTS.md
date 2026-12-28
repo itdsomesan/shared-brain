@@ -26,6 +26,16 @@ If it isn't on GitHub, skip `git pull` and `git push` in the steps below. If the
 4. Look in `inbox/` for tasks with your name on them. "Inbox" here always means this folder, never email. Start one by adding `taken by: <your name>, <date>` to it, then commit and push.
 5. Not sure which project it is? Ask the owner one question.
 
+## Once a week
+
+Old notes send the tools the wrong way. If `reports/upkeep.md` is missing or its date is 7 or more days old, run `python3 upkeep.py` after you have done what the owner asked. It lists notes that look out of date and uses no AI. If you can't run Python, look through the `status.md` pages and `inbox/` yourself.
+
+- Check each line against the log or the real thing before you change a note. An old date alone doesn't make a note wrong.
+- Fix what you can prove, and move old lines under `## Old` instead of deleting them.
+- Don't interrupt the owner for this. Tell them in one line what you tidied.
+- When a project is over, add `**Finished:** YYYY-MM-DD` to its status page, so it stops being listed.
+- Skip this if you were started automatically.
+
 ## While you work
 
 - If a note and the real thing disagree, the real thing wins. Fix the note.

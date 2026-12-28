@@ -30,7 +30,7 @@ ID = hashlib.sha256(str(ROOT).encode()).hexdigest()[:10]
 HOME = Path.home() / ".shared-brain" / ID     # kept outside the brain, so the tool can't change it
 LABEL = f"shared-brain.{ID}"
 PLIST = Path.home() / "Library/LaunchAgents" / f"{LABEL}.plist"
-LOCKED = ["AGENTS.md", "CLAUDE.md", "brain.py", "auto.py", ".gitignore", "context/about-me.md", "context/team.md", ".git/config"]
+LOCKED = ["AGENTS.md", "CLAUDE.md", "brain.py", "auto.py", "upkeep.py", ".gitignore", "context/about-me.md", "context/team.md", ".git/config"]
 LOCKED_FOLDERS = [".git/hooks", ".githooks", ".cursor", ".claude", "templates"]
 
 NO_GIT = "Automatic start needs a copy made with Git, so nothing can get lost. See 'On more than one computer' in README.md."
