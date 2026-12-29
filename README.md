@@ -12,7 +12,10 @@ Nothing to install to look at it. It works on a phone too.
 
 > **Real or made up?** I have used my own private version since December 2026. This is a clean copy with none of my notes in it. The bakery example is made up. In a real test, Cursor researched a website and left a task, and Claude Code found it, checked every point and sent back three corrections.
 
-> **Good to know: there's a wait.** This is for one AI tool to leave work for another, and to remember what was done. It's not for two AI tools chatting live. The next tool sees a task when you open it, or when a timer checks, which can take 30 minutes or more.
+## What it's for, and what it's not
+
+- **Good for:** passing work from one AI tool to another, and remembering what was done and decided.
+- **Not for:** two AI tools chatting live. There's a wait: the next tool sees a task when you open it, or when a timer checks, which can take 30 minutes or more.
 
 ## The problem
 
